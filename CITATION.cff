@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "Please cite the paper and identify the revision of the formal proofs you used."
+title: "A density bound for face covers and two applications to the Erdős–Sauer problem"
+authors:
+  - family-names: Lopez
+    given-names: Javi
+type: software
+version: "1.0.0"
+license: MIT
+repository-code: "https://github.com/Javilop/erdos-719-quadratic"
+date-released: 2026-12-17
+preferred-citation:
+  type: unpublished
+  title: "A density bound for face covers and two applications to the Erdős–Sauer problem"
+  authors:
+    - family-names: Lopez
+      given-names: Javi
+  year: 2026
+  url: "https://github.com/Javilop/erdos-719-quadratic/blob/main/paper.pdf"

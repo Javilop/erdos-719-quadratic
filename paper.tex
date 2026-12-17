@@ -1,0 +1,382 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=27mm,right=27mm,top=26mm,bottom=26mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,xcolor,fancyhdr}
+\usepackage{fontspec}
+\setmainfont{texgyrepagella-regular.otf}[BoldFont=texgyrepagella-bold.otf,ItalicFont=texgyrepagella-italic.otf,BoldItalicFont=texgyrepagella-bolditalic.otf]
+\usepackage{unicode-math}
+\setmathfont{texgyrepagella-math.otf}
+\definecolor{ink}{HTML}{182E42}
+\definecolor{sea}{HTML}{006355}
+\usepackage[colorlinks=true,urlcolor=sea,linkcolor=sea,citecolor=sea]{hyperref}
+\hypersetup{pdftitle={A density bound for face covers and two applications to the Erdős–Sauer problem},pdfauthor={Javi Lopez}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{2em}
+\newcommand{\F}{\mathcal F}
+\newcommand{\M}{\mathcal M}
+\newcommand{\C}{\mathcal C}
+\newcommand{\ex}{\operatorname{ex}}
+\newcommand{\repo}{\href{https://github.com/Javilop/erdos-719-quadratic}{\texttt{github.com/Javilop/erdos-719-quadratic}}}
+\newcommand{\heading}[1]{\par\noindent{\color{sea}\bfseries #1}\enspace}
+\newcommand{\sect}[2]{\par{\color{sea}\large\bfseries #1\quad #2}\par\smallskip}
+\newcommand{\markref}[1]{\textbf{\color{sea}#1}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{sea}\textsc{Erdős Problem 719}}
+\fancyhead[R]{\small\color{ink}Face covers and simplex decompositions}
+\fancyfoot[L]{\small\color{ink}Javi Lopez\quad /\quad 17 December 2026}
+\fancyfoot[R]{\small\color{ink}\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\raggedbottom
+\begin{document}
+{\fontsize{21}{26}\selectfont\bfseries\color{ink}
+A density bound for face covers and two\\
+applications to the Erdős--Sauer problem\par}
+\vspace{2mm}
+{\large Javi Lopez}\hfill 17 December 2026\par
+\medskip
+\heading{Abstract}
+For a family of $(r+1)$-sets let $m$ be the maximum size of a subfamily
+with no repeated $r$-face. We give a cover by at most $rm$ faces whenever the
+family has at most $(2+\binom r2)m$ members, for every $r\ge3$. One greedy
+independent set controls two ways to repair the cover. This proves the
+Erdős--Sauer decomposition bound for $n\le 2+\binom r2$. A permutation
+average over 251 six-sets gives the bound for $r=5$ up to $n=14$.
+The proofs, including the finite certificate, are formalized in Lean 4.
+
+\medskip
+\sect{1}{Statements and comparison}
+All families are finite and have no repeated members. A \emph{face} of an
+$(r+1)$-set is an $r$-subset of it. Two members \emph{touch} if they
+share a face. A packing consists of pairwise non-touching members.
+Let $\nu(\F)$ be the largest size of a packing and $\tau(\F)$ the
+smallest number of faces such that every member contains at least one.
+These are the parameters of the generalized Tuza problem \cite{az}.
+
+\heading{Theorem 1}
+For $r\ge3$ and every family $\F$ of $(r+1)$-sets,
+\[
+  |\F|\le \left(2+\binom r2\right)\nu(\F)
+     \quad\Longrightarrow\quad \tau(\F)\le r\nu(\F).
+\]
+
+\heading{Theorem 2}
+Let $H$ be an $r$-uniform hypergraph on $n$ vertices. Its edges admit a
+partition into single edges and complete $r$-graphs on $r+1$ vertices with at
+most $\ex_r(n,K_{r+1}^{(r)})$ parts in either of the following ranges.
+\[
+ \text{(i)}\quad r\ge3,\quad n\le 2+\binom r2
+ \qquad\qquad \text{(ii)}\quad r=5,\quad n\le14 .
+\]
+Here $\ex_r$ denotes the largest number of edges in a hypergraph avoiding
+the indicated complete hypergraph. These are partial results on
+\href{https://www.erdosproblems.com/719}{Erdős Problem 719} \cite{er}.
+
+Martini's version 2 \cite{nm} proves the quadratic bound
+$4+\binom{r-1}{2}$ for $r\ge4$. Part (i) increases that expression by $r-3$.
+For instance $r=20$ gives 192 in place of 175. Martini also gives
+stronger ranges for some ranks, including cubic bounds for $r\ge70$.
+Part (ii) includes $(5,13)$ and $(5,14)$, both outside the ranges in that
+version. We use its idea of delaying some repairs and its code-averaging
+approach. Our main step is the simultaneous inequality in Section 4.
+
+\smallskip
+{\small\textbf{Proof files, certificate and verification scripts}\quad \repo}
+
+\newpage
+\sect{2}{Private members and a simultaneous exchange}
+Fix a maximum packing $\M$ of size $m$. The $r+1$ faces of each
+$U\in\M$ together give a cover, by maximality. We aim to save $m$ faces.
+We use the private-member argument of Yu and Davis \cite{yu,davis} and
+the exclusion for three or more marks in Martini \cite{nm}. We give the
+argument to specify exactly which contacts the count uses.
+
+A member of $\F\mathbin{\backslash}\M$ is \emph{private} to $U$ if $U$ is the only
+packing member it touches. Mark $y\in U$ if $U\mathbin{\backslash}\{y\}$ is shared
+with some private member. Write $d_U$ for the number of marks. A member
+of $\F\mathbin{\backslash}\M$ touching at least two packing members is called a
+\emph{bridge}.
+
+The private members at $U$ touch one another, since two sharing no face
+could replace $U$. If $d_U\ge2$, they all have the form
+$U-\{y\}+\{v_U\}$, one for each marked $y$, with the same added point
+$v_U$. Indeed, distinct omissions force equal added points, and comparing
+with a different omission gives uniqueness at each mark. Here minus and
+plus on sets mean deletion and adjoining.
+
+A contact of a bridge $T$ at $U$ is specified by the unique $y\in U\mathbin{\backslash} T$.
+Call it \emph{heavy} if $y$ is marked and $d_U\ge3$.
+
+\heading{Lemma 3}
+Every bridge has a contact that is not heavy.
+
+\begin{proof}
+Suppose all contacts of $T$ are heavy. List their blocks as
+$U_i=T-\{x_i\}+\{y_i\}$. The $x_i$ are distinct, as are the $y_i$,
+since the blocks form a packing. Put $v_i=v_{U_i}$. It lies outside
+$T$ since $v_i=x_i$ would make $T$ the private member at the marked
+omission $y_i$. It cannot equal $y_j$ for $j\ne i$, since then the
+private member at that omission would touch $U_j$.
+
+For each $i$ select two marked omissions $c\ne y_i$. Each gives an option
+\[
+ P_i(c)=(T\mathbin{\backslash}\{x_i,c\})\cup\{y_i,v_i\}
+\]
+which avoids $T$ and is private to $U_i$. Two options from different
+blocks can touch only if $v_i=v_j$ and their omitted pairs inside $T$
+coincide. Thus $c=x_j$ and the other omission is $x_i$. Each option
+conflicts with at most one option outside its block.
+
+Join the two options in each block and also join conflicting options.
+The union of these two matchings is a disjoint union of paths and even
+cycles. A proper two-colouring gives a class with one option from each
+block and no conflict. Replace the contacting blocks by those options
+and add $T$. Privacy excludes contacts with the rest of the packing,
+so this increases $m$, a contradiction.
+\end{proof}
+
+\newpage
+\sect{3}{One graph and two ways to cover}
+Start from the $(r+1)m$ packing faces. A vertex of our auxiliary graph
+stands for a choice saving one face. At every block, each unmarked point
+provides a vertex that removes the corresponding face. The treatment of
+the marked points depends on $d=d_U$.
+
+\begin{center}
+\begin{tabular}{clcc}
+\toprule
+$d$ & Rule for marked faces & Vertices & Internal edges \\
+\midrule
+$0$ & None & $r+1$ & 1\\
+$1$ & Keep the sole mark & $r$ & 0\\
+$2$ & One extra vertex for the pair & $r$ & 1\\
+$\ge3$ & Defer all the marks & $r+1-d$ & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+The vertex for a pair removes both faces and pays for one face common to
+their two private members. Each internal edge joins two distinct vertices
+in the block, chosen arbitrarily. Its purpose is to keep at least one of
+the block's faces. Define
+\[
+ z=|\{U:d_U=0\}|,\qquad
+ D=\sum_{U:\,d_U\ge3}(d_U-1),\qquad W=rm+z-D .
+\]
+Thus $W$ is the number of vertices. For each bridge choose a non-heavy
+contact by Lemma 3 and any second contact. Ignore the bridge if a chosen
+contact is the fixed face at $d=1$. Otherwise the first contact belongs
+to a vertex $i$. If the second belongs to a vertex, join the two vertices
+by an edge. If the second is heavy, charge vertex $i$ one request to
+retain that particular mark. Repeated edges may be discarded, as may
+identical requests at the same vertex. Write $e$ for the edge count and
+$b_i$ for the number of requests charged to $i$.
+
+Every mark accounts for a distinct private member. Every external edge
+or request uses one bridge. Subtracting the internal edges from
+$m+\sum_U d_U$ gives $2m+D-2z$, so
+\begin{equation}
+ |\F|\ \ge\ 2m+D-2z+e+\sum_i b_i .
+\end{equation}
+
+\heading{Lemma 4}
+For every independent set $I$ there exist covers saving, respectively, at least
+\[
+ |I| \qquad\text{and}\qquad
+ \frac{D+\sum_{i\in I}(3-b_i)_+}{3},\qquad t_+=\max(t,0).
+\]
+
+\begin{proof}
+First execute $I$ and retain all deferred marks. The internal edges or
+retained marks protect each block. Private members are covered directly
+or by the pair repair. Each bridge has a retained contact.
+
+For the second cover execute only $i\in I$ with $b_i\le3$ and honour
+their requests. In a block with $d\ge3$ and $j$ distinct requested marks,
+pair as many of the remaining marks as possible while leaving at least
+one mark overall. Repair each pair as before. This saves
+$\lfloor\min(d-1,d-j)/2\rfloor\ge(d-1-j)/3$. For $j=0$ use $d-1\ge2$,
+and for $j>0$ use $\lfloor t/2\rfloor\ge(t-1)/3$ with $t=d-j$.
+The sum of the $j$ is at most the sum of the executed charges. Adding
+the savings proves the claim.
+\end{proof}
+
+\newpage
+\sect{4}{A simultaneous weighted estimate}
+The two cover bounds must apply to the same independent set. This
+permits a single choice of weights incorporating both bounds. For each
+vertex $i$ put
+\[
+ w_i=(r-3)^2+(2r-3)(3-b_i)_+ .
+\]
+\heading{Lemma 5}
+There is an independent set $I$ satisfying
+\begin{equation}
+ (2r-1)W\le 2e+2\sum_i b_i+\sum_{i\in I}w_i .
+\end{equation}
+
+\begin{proof}
+At each step let $x_i$ be the current degree of $i$. Choose a vertex
+minimizing $x_i+2b_i$, put it into $I$, and delete it together with
+its neighbours. Charges stay fixed. For the chosen degree $x$ and
+charge $b$ we have
+\begin{equation}
+ (x+1)(2r-1-x-2b)\le(r-3)^2+(2r-3)(3-b)_+.
+\end{equation}
+For $0\le b\le3$ the difference of the right and left sides is
+\[
+ (x+1-r+b)^2+b(3-b).
+\]
+For $b\ge3$ the right side is constant and the left side decreases with
+$b$. The sum of $2r-1-x_i-2b_i$ over the $x+1$ deleted vertices is
+at most the left side of (3) by the minimizing rule. Every degree at
+deletion is at most the initial degree. Summing over the steps yields
+(2).
+\end{proof}
+
+\heading{Proof of Theorem 1}
+Assume that $\tau(\F)>rm$. With $I$ from Lemma 5, both savings from
+Lemma 4 must be less than $m$. In particular
+\begin{align*}
+ \sum_{i\in I}w_i
+ &=(r-3)^2|I|+(2r-3)\sum_{i\in I}(3-b_i)_+\\
+ &<(r-3)^2m+(2r-3)(3m-D)\\
+ &=r^2m-(2r-3)D .
+\end{align*}
+The strict inequality holds also at $r=3$ since $2r-3>0$.
+Combining (1) and (2) with $W=rm+z-D$ now gives
+\begin{align*}
+ 2|\F|
+ &>4m+2D-4z+(2r-1)(rm+z-D)-r^2m+(2r-3)D\\
+ &=(4+r(r-1))m+(2r-5)z\\
+ &\ge(4+r(r-1))m .
+\end{align*}
+This contradicts the hypothesis. \hfill$\square$
+
+\medskip
+The cancellation of $D$ is the reason for the coefficient $2r-3$ in the
+weight. The factor of three in the local repair bound lets the same
+quadratic inequality handle both extremes $b=0$ and $b=3$.
+
+\newpage
+\sect{5}{Applications to the decomposition problem}
+\heading{Passage to simplices}
+Take $\F$ to be the family of all $(r+1)$-vertex simplices of $H$.
+If a cover of size at most $rm$ exists, discarding any unused faces and
+deleting the covering edges leaves a simplex-free hypergraph. Thus
+\[
+ |E(H)|-rm\le\ex_r(n,K_{r+1}^{(r)}) .
+\]
+On the other hand, using a maximum packing as simplex pieces and all
+remaining edges as single pieces gives exactly $|E(H)|-rm$ pieces.
+This proves the required decomposition whenever Theorem 1 applies.
+
+\heading{Proof of Theorem 2(i)}
+For $n>0$, label the vertices by the distinct residues modulo $n$.
+Colour each member of $\F$ by its sum of labels modulo $n$, as in
+Graham and Sloane \cite{gs}. Distinct touching members differ by a
+single exchange and hence receive distinct colours. Each colour class
+is a packing. Therefore $|\F|\le n m$, so the stated bound on $n$
+implies the hypothesis of Theorem 1. The empty ground set is immediate.
+\hfill$\square$
+
+\heading{Proof of Theorem 2(ii)}
+Consider an arbitrary family $\F$ of six-sets on at most 14 points.
+Pad the ground set to 14. We use a family $\C$ of 251 six-sets in which
+no two share five points. A uniformly random permutation sends a fixed
+six-set into $\C$ with probability $251/\binom{14}{6}$. The members
+sent into $\C$ form a packing. Taking expectations gives
+\[
+ 251|\F|\le \binom{14}{6}m=3003m\le 3012m=251\cdot 12m .
+\]
+Since $12=2+\binom52$, this proves the required cover. \hfill$\square$
+
+\heading{The finite certificate}
+For reproducibility, the following describes the 251 words in
+\texttt{formal/Code14.lean}. Split the labels into groups $A,B$ of sizes six
+and eight. In each group of even size $s$, use the matching $L_s(i)$ of
+$\{\infty\}\cup\mathbb Z_{s-1}$ given by $\{\infty,i\}$ and
+$\{i-j,i+j\}$ for $1\le j<s/2$. In the file $\infty$ is the last
+local label and the labels of $B$ are shifted up by six.
+Use the following four classes.
+\begin{center}
+\begin{tabular}{lr}
+\toprule
+Blocks & Count \\
+\midrule
+$A$ & 1\\
+$B\mathbin{\backslash} e$ for $e\in L_8(0)$ & 4\\
+$e\cup Q$, $e\in L_6(i)$ and $Q\in\mathcal Q_i$ & 186\\
+$(A\mathbin{\backslash} e)\cup f$, $e\in L_6(i)$ and $f\in L_8(i)$ & 60\\
+\bottomrule
+\end{tabular}
+\end{center}
+The last two rows use $0\le i<5$. The five lists $\mathcal Q_i$ on
+the next page contain 62 distinct four-sets, with no repeated triple
+within a list. The kernel checks the resulting words directly. Only the
+size and separation of the displayed construction are used.
+
+\newpage
+\sect{6}{Certificate data and verification}
+Each string denotes a subset of the local labels $0,\ldots,7$ of $B$.
+For example, $0126$ denotes the global set $\{6,7,8,12\}$.
+
+\begin{center}\small
+\begin{tabular}{cl}
+\toprule
+$i$ & $\mathcal Q_i$\\
+\midrule
+0 & \texttt{0126 0137 0145 0235 0247 0346 0567}\\
+  & \texttt{1234 1257 1356 1467 2367 2456 3457}\\
+1 & \texttt{0123 0147 0156 0246 0257 0345 0367}\\
+  & \texttt{1245 1267 1346 1357 2347 2356 4567}\\
+2 & \texttt{0125 0136 0234 0267 0357 0456 1237 1246 1345 1567 2457}\\
+3 & \texttt{0127 0135 0146 0236 0245 0347 1256 1367 1457 2357 2467 3456}\\
+4 & \texttt{0134 0167 0237 0356 0457 1236 1247 1456 2345 2567 3467}\\
+\bottomrule
+\end{tabular}\end{center}
+For two blocks with different numbers of elements of $A$, these numbers
+differ by at least two. Within either of the last two classes, blocks
+with the same $A$-part use the same list or matching on $B$.
+Blocks with $A$-parts differing by one exchange have different indices
+$i$ and therefore different $B$-parts. This also verifies separation
+directly.
+
+\heading{Formal proofs}
+The Lean 4.33.1 sources, the complete list of words and the verification
+scripts are available at \repo. Theorem 1 is
+\texttt{Sauer.Joint.combine}. Theorem 2 is
+\texttt{Sauer.erdos\_719\_joint} and \texttt{Sauer.erdos\_719\_five}.
+The definitions for the decomposition and the extremal number are from
+\href{https://github.com/google-deepmind/formal-conjectures/blob/7f9b65c76dcfa68df420cf2418345bcdad40c19d/FormalConjectures/ErdosProblems/719.lean}{Formal Conjectures, revision 7f9b65c}.
+The two statements restrict the parameters of the original problem.
+
+\heading{Acknowledgement}
+OpenAI Codex was used extensively to develop the argument, search for
+the finite certificate, write and check the Lean proofs, and draft the
+manuscript. The finite code was found using a mixed-integer search.
+Its verification uses only the listed data.
+
+\begingroup\small
+\renewcommand{\refname}{\color{sea}\large References}
+\begin{thebibliography}{9}\setlength{\itemsep}{2pt}
+\bibitem{az} R. Aharoni and S. Zerbib.
+\href{https://arxiv.org/abs/1611.07497}{A generalization of Tuza's conjecture}.
+arXiv:1611.07497.
+\bibitem{davis} C. Davis and contributors.
+\href{https://github.com/1337isnot1337/solved-conjectures/blob/f52a94a8521f3c746e514e5f06e9d9279bb65230/docs/research-results/erdos-sauer-multiplicity/MULTIPLICITY.md}{The Erdős--Sauer bound at multiplicity three and up to order $r\log r$}.
+Research note, revision \texttt{f52a94a}, 12 December 2026.
+\bibitem{er} P. Erdős.
+\href{https://www.renyi.hu/~p_erdos/1981-16.pdf\#page=8}{On the combinatorial problems which I would most like to see solved}.
+Combinatorica \textbf{1} (1981), 25--42, Section IV.3.
+\bibitem{gs} R. L. Graham and N. J. A. Sloane.
+\href{https://doi.org/10.1109/TIT.1980.1056141}{Lower bounds for constant weight codes}.
+IEEE Trans. Inform. Theory \textbf{26} (1980), 37--43.
+\bibitem{nm} N. F. Martini.
+\href{https://github.com/rolottr/erdos-719/tree/accf26c43bfc3c6f70736357b424d361ad45f3c0}{Erdős Problem \#719. Lean 4 proofs in bounded ranges}.
+Version 2.0.0, revision \texttt{accf26c}, 17 December 2026.
+See \texttt{ThreeRGe8.lean} and \texttt{SmallThreeR.lean}.
+\bibitem{yu} Y. Yu.
+\href{https://zenodo.org/records/24766617}{Erdős Problem 719 holds when each edge lies in $\le 1+\lfloor r/2\rfloor$ copies of $K_{r+1}^r$}.
+Zenodo 24766617, 3 December 2026.
+\end{thebibliography}
+\endgroup
+\end{document}

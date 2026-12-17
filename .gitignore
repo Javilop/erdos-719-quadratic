@@ -1,0 +1,10 @@
+**/.lake/
+**/__pycache__/
+*.olean
+*.ilean
+*.aux
+*.out
+*.log
+.DS_Store
+/axioms.txt
+/results/

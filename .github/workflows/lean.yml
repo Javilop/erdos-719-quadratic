@@ -1,0 +1,73 @@
+name: Lean proof verification
+'on':
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Density bound, rank five, axioms and kernel replay
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      MATHLIB_NO_CACHE_ON_UPDATE: '1'
+      LEAN_NUM_THREADS: '3'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Hashes, code, statement comparison
+        run: |
+          set -euo pipefail
+          mkdir results
+          git rev-parse HEAD | tee results/revision.txt
+          sha256sum --check SHA256SUMS
+          python3 -B ci/check.py --upstream | tee results/comparison.txt
+      - name: Install Lean 4.33.1
+        run: bash ci/install-lean.sh
+      - name: Pinned dependencies and Mathlib imports
+        run: |
+          set -euo pipefail
+          python3 -B ci/fetch.py
+          cd formal
+          lean --version
+          mapfile -t libs < MathlibModules.txt
+          lake exe cache get "${libs[@]}" || lake exe cache get "${libs[@]}"
+      - name: Compile every project module and inspect axioms
+        working-directory: formal
+        run: |
+          set -euo pipefail
+          lake build --wfail | tee ../results/build.txt
+          lake env lean -DwarningAsError=true Audit.lean | tee ../results/axioms.txt
+          python3 -B ../ci/check.py --axioms ../results/axioms.txt
+      - name: Negative controls
+        run: |
+          set -euo pipefail
+          python3 -B ci/negative.py | tee results/negative.txt
+      - name: Kernel replay from an empty environment
+        working-directory: formal
+        run: |
+          set -euo pipefail
+          lake env leanchecker --fresh -v Extra 2>&1 | tee ../results/replay.txt
+          echo "Exit status 0" >> ../results/replay.txt
+      - name: Public verification record
+        run: |
+          {
+            echo '## Erdős 719 · Two partial results'
+            echo "Commit $GITHUB_SHA"
+            echo "Run $GITHUB_RUN_ID"
+            echo
+            echo 'All project modules built from source. Fresh replay of Extra and its imports passed.'
+            echo
+            echo '~~~text'
+            grep 'axioms' results/axioms.txt
+            cat results/comparison.txt results/negative.txt
+            echo '~~~'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload verification logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lean-verification
+          path: results/
+          retention-days: 30
